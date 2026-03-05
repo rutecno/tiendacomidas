@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido Confirmado - Tienda de Comidas</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.6.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">🍔 TIENDA DE COMIDAS</a>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card text-center">
+                    <div class="card-body py-5">
+                        <div class="mb-4">
+                            <i class="display-1 text-success">✓</i>
+                        </div>
+                        <h1 class="card-title text-success">¡Pedido Confirmado!</h1>
+                        <p class="card-text text-muted mt-3">Tu pedido ha sido recibido correctamente</p>
+
+                        <hr class="my-5">
+
+                        <div class="alert alert-info">
+                            <h5>Detalles de tu Pedido</h5>
+                            <p class="mb-2">
+                                <strong>Número de Pedido:</strong><br>
+                                <span id="numeroPedido" class="h4 text-primary">#------</span>
+                            </p>
+                            <p class="mb-2">
+                                <strong>Fecha de Pedido:</strong><br>
+                                <span id="fechaPedido">-</span>
+                            </p>
+                            <p class="mb-0">
+                                <strong>Tiempo Estimado de Entrega:</strong><br>
+                                <span id="tiempoEntrega">30-45 minutos</span>
+                            </p>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <p class="mb-0">
+                                <strong>Se ha enviado un email de confirmación</strong><br>
+                                <small class="text-muted" id="emailConfirmacion">Tu email aquí</small>
+                            </p>
+                        </div>
+
+                        <div class="mt-5">
+                            <a href="index.html" class="btn btn-primary btn-lg">
+                                ← Volver al Inicio
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2026 - Tienda de Comidas. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.6.0/js/bootstrap.min.js"></script>
+    <script src="js/carrito.js"></script>
+    <script>
+        // Mostrar información del pedido
+        function mostrarConfirmacion() {
+            const pedidoId = localStorage.getItem('ultimo_pedido_id');
+            const email = localStorage.getItem('cliente_email');
+            const fecha = new Date().toLocaleDateString('es-CO');
+
+            if (pedidoId) {
+                document.getElementById('numeroPedido').textContent = `#${pedidoId}`;
+            }
+            document.getElementById('fechaPedido').textContent = fecha;
+            document.getElementById('emailConfirmacion').textContent = email || 'tu email';
+
+            // Limpiar carrito
+            localStorage.removeItem('carrito');
+            localStorage.removeItem('carrito_total');
+            localStorage.removeItem('cliente_email');
+
+            // Actualizar contador
+            document.querySelector('.contar-pro').textContent = '0';
+        }
+
+        // Cargar confirmación
+        mostrarConfirmacion();
+    </script>
+</body>
+</html>

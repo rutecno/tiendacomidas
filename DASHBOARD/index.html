@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Tienda de Comidas</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.6.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">🍔 TIENDA DE COMIDAS</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item"><a class="nav-link active" href="index.html">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="listado-pro.html">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="listado-clientes.html">Clientes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="listado-pedidos.html">Pedidos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="listado-usuarios.html">Usuarios</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-5">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="card text-white bg-success mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Productos</h5>
+                        <p class="card-text" id="total-productos">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-info mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Clientes</h5>
+                        <p class="card-text" id="total-clientes">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-warning mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Pedidos</h5>
+                        <p class="card-text" id="total-pedidos">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-white bg-secondary mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Usuarios</h5>
+                        <p class="card-text" id="total-usuarios">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Últimos Pedidos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="ultimos-pedidos-container">Cargando...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-5 py-3 bg-light">
+        <div class="container text-center">
+            <span class="text-muted">© 2026 - Tienda de Comidas | Sistema de Gestión</span>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.6.0/js/bootstrap.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Cargar estadísticas
+        async function cargarEstadisticas() {
+            try {
+                const [productos, clientes, pedidos, usuarios] = await Promise.all([
+                    fetch('http://localhost:3000/api/productos').then(r => r.json()),
+                    fetch('http://localhost:3000/api/clientes').then(r => r.json()),
+                    fetch('http://localhost:3000/api/pedidos').then(r => r.json()),
+                    fetch('http://localhost:3000/api/usuarios').then(r => r.json())
+                ]);
+
+                document.getElementById('total-productos').textContent = productos.length || 0;
+                document.getElementById('total-clientes').textContent = clientes.length || 0;
+                document.getElementById('total-pedidos').textContent = pedidos.length || 0;
+                document.getElementById('total-usuarios').textContent = usuarios.length || 0;
+
+                // Últimos pedidos
+                if (pedidos.length > 0) {
+                    const ultimos = pedidos.slice(0, 5);
+                    let html = '<table class="table"><thead><tr><th>ID</th><th>Cliente</th><th>Email</th><th>Total</th><th>Estado</th></tr></thead><tbody>';
+                    ultimos.forEach(p => {
+                        html += `<tr>
+                            <td>${p.id_pedido}</td>
+                            <td>${p.nombre || 'N/A'} ${p.apellido || ''}</td>
+                            <td>${p.email || 'N/A'}</td>
+                            <td>$${parseFloat(p.total).toFixed(2)}</td>
+                            <td><span class="badge badge-${p.estado === 'completado' ? 'success' : p.estado === 'pendiente' ? 'warning' : 'info'}">${p.estado}</span></td>
+                        </tr>`;
+                    });
+                    html += '</tbody></table>';
+                    document.getElementById('ultimos-pedidos-container').innerHTML = html;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al cargar estadísticas. Verifica que el servidor esté en puerto 3000');
+            }
+        }
+        
+        cargarEstadisticas();
+    </script>
+</body>
+</html>

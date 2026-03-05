@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios - Dashboard</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.6.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">🍔 TIENDA DE COMIDAS</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="listado-pro.html">Productos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="listado-clientes.html">Clientes</a></li>
+                    <li class="nav-item"><a class="nav-link" href="listado-pedidos.html">Pedidos</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="listado-usuarios.html">Usuarios</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-5">
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h2>🔑 Gestión de Usuarios</h2>
+            </div>
+            <div class="col-md-4 text-right">
+                <button class="btn btn-primary" data-toggle="modal" data-target="#usuarioModal">➕ Nuevo Usuario</button>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div id="alertContainer"></div>
+
+        <!-- Tabla de Usuarios -->
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-striped table-hover" id="tablaUsuarios">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Usuario</th>
+                            <th>Rol</th>
+                            <th>Fecha Creación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usuariosBody">
+                        <tr><td colspan="5" class="text-center">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para crear/editar usuario -->
+    <div class="modal fade" id="usuarioModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Nuevo Usuario</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="usuarioForm">
+                        <input type="hidden" id="usuarioId">
+                        <div class="form-group">
+                            <label>Usuario *</label>
+                            <input type="text" class="form-control" id="usuario" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Contraseña * <small id="passHint" class="text-muted">(mínimo 6 caracteres)</small></label>
+                            <input type="password" class="form-control" id="contrasena">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirmar Contraseña *</label>
+                            <input type="password" class="form-control" id="confirmar">
+                        </div>
+                        <div class="form-group">
+                            <label>Rol *</label>
+                            <select class="form-control" id="rol" required>
+                                <option value="vendedor">Vendedor</option>
+                                <option value="administrador">Administrador</option>
+                                <option value="cajero">Cajero</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="guardarBtn">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.6.0/js/bootstrap.min.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/usuarios.js"></script>
+</body>
+</html>

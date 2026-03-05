@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda de Comidas</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.6.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">🍔 TIENDA DE COMIDAS</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item"><a class="nav-link active" href="index.html">Inicio</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="cart.html">
+                            🛒 Carrito
+                            <span class="badge badge-danger contar-pro">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="hero bg-warning text-dark py-5">
+        <div class="container">
+            <h1>¡Bienvenido a Nuestra Tienda de Comidas!</h1>
+            <p class="lead">Disfruta de deliciosas comidas entregadas a domicilio</p>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <div id="alertContainer" class="container mt-3"></div>
+
+    <!-- Catálogo de Productos -->
+    <div class="container my-5">
+        <h2 class="mb-4">Nuestro Menú</h2>
+        <div class="row" id="productosContainer">
+            <div class="col-12 text-center">
+                <p>Cargando productos...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2026 - Tienda de Comidas. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.6.0/js/bootstrap.min.js"></script>
+    <script src="js/carrito.js"></script>
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+
+        // Cargar productos
+        async function cargarProductos() {
+            try {
+                const respuesta = await fetch(`${API_URL}/productos`);
+                if (!respuesta.ok) throw new Error('Error al cargar productos');
+                const productos = await respuesta.json();
+                mostrarProductos(productos);
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('productosContainer').innerHTML = 
+                    '<div class="col-12"><div class="alert alert-danger">Error al cargar productos. Verifica que el servidor esté corriendo.</div></div>';
+            }
+        }
+
+        // Mostrar productos en cards
+        function mostrarProductos(productos) {
+            if (productos.length === 0) {
+                document.getElementById('productosContainer').innerHTML = 
+                    '<div class="col-12 text-center"><p>No hay productos disponibles</p></div>';
+                return;
+            }
+
+            const html = productos.map(p => `
+                <div class="col-md-4 mb-4">
+                    <div class="card producto h-100">
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            ${p.imagen ? `<img src="${p.imagen}" alt="${p.nombre}" style="max-height: 100%;max-width: 100%;">` : '🍔'}
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">${p.nombre}</h5>
+                            <p class="card-text text-muted">${p.descripcion || 'Delicioso'}</p>
+                            <p class="card-text"><strong>Precio: $${parseFloat(p.precio).toFixed(2)}</strong></p>
+                            <p class="card-text">
+                                <span class="badge ${p.disponible ? 'badge-success' : 'badge-danger'}">
+                                    ${p.disponible ? 'Disponible' : 'Agotado'}
+                                </span>
+                            </p>
+                            <button 
+                                class="btn btn-primary mt-auto btn-product"
+                                data-id="${p.id_producto}"
+                                data-name="${p.nombre}"
+                                data-price="${p.precio}"
+                                data-image="${p.imagen || '🍔'}"
+                                ${!p.disponible ? 'disabled' : ''}
+                            >
+                                ➕ Agregar al Carrito
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('productosContainer').innerHTML = html;
+
+            // Agregar eventos a botones
+            document.querySelectorAll('.btn-product').forEach(btn => {
+                btn.addEventListener('click', (e) => agregarAlCarrito(e.target));
+            });
+        }
+
+        // Agregar al carrito
+        function agregarAlCarrito(btn) {
+            const id = parseInt(btn.dataset.id);
+            const nombre = btn.dataset.name;
+            const precio = parseFloat(btn.dataset.price);
+            const imagen = btn.dataset.image;
+
+            const carrito = obtenerCarrito();
+            const productoExistente = carrito.find(p => p.id === id);
+
+            if (productoExistente) {
+                productoExistente.cantidad++;
+            } else {
+                carrito.push({ id, nombre, precio, cantidad: 1, imagen });
+            }
+
+            guardarCarrito(carrito);
+            actualizarContador();
+            mostrarNotificacion(`✓ "${nombre}" agregado al carrito`);
+        }
+
+        // Mostrar notificación
+        function mostrarNotificacion(mensaje) {
+            const alertHTML = `
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    ${mensaje}
+                    <button type="button" class="close" data-dismiss="alert">
+                        <span>&times;</span>
+                    </button>
+                </div>
+            `;
+            const container = document.getElementById('alertContainer');
+            container.innerHTML = alertHTML;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 3000);
+        }
+
+        // Actualizar contador
+        function actualizarContador() {
+            const carrito = obtenerCarrito();
+            const total = carrito.reduce((sum, p) => sum + p.cantidad, 0);
+            document.querySelector('.contar-pro').textContent = total;
+        }
+
+        // Cargar página
+        cargarProductos();
+        actualizarContador();
+    </script>
+</body>
+</html>

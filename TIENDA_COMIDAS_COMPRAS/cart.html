@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrito - Tienda de Comidas</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.6.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/tienda.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">🍔 TIENDA DE COMIDAS</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link active position-relative" href="cart.html">
+                            🛒 Carrito
+                            <span class="badge badge-danger contar-pro">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="bg-light py-4 border-bottom">
+        <div class="container">
+            <h1>🛒 Tu Carrito</h1>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <div id="alertContainer" class="container mt-3"></div>
+
+    <!-- Tabla de Carrito -->
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-body">
+                        <table class="table" id="tabla-carrito">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Imagen</th>
+                                    <th>Producto</th>
+                                    <th>Precio</th>
+                                    <th>Cantidad</th>
+                                    <th>Subtotal</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="carrito-items">
+                                <tr><td colspan="6" class="text-center">El carrito está vacío</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen de Pedido -->
+            <div class="col-md-4">
+                <div class="card sticky-top" style="top: 20px;">
+                    <div class="card-header bg-primary text-white">
+                        <h5>Resumen del Pedido</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <strong id="subtotal-resumen">$0.00</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Domicilio:</span>
+                            <strong id="domicilio-resumen">$5.00</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                            <span>Descuento:</span>
+                            <strong id="descuento-resumen">-$0.00</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="text-dark font-weight-bold">TOTAL:</span>
+                            <strong class="h5" id="total-resumen">$5.00</strong>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="index.html" class="btn btn-secondary">← Continuar Comprando</a>
+                            <a href="checkout.html" class="btn btn-success btn-lg" id="irPagarBtn">Ir a Pagar →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2026 - Tienda de Comidas. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.6.0/js/bootstrap.min.js"></script>
+    <script src="js/carrito.js"></script>
+    <script>
+        // Cargar carrito
+        function cargarCarrito() {
+            const carrito = obtenerCarrito();
+            const tbody = document.getElementById('carrito-items');
+
+            if (carrito.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">El carrito está vacío</td></tr>';
+                document.getElementById('irPagarBtn').disabled = true;
+                return;
+            }
+
+            tbody.innerHTML = carrito.map((producto, index) => `
+                <tr>
+                    <td>
+                        <div style="width: 50px; height: 50px; background-color: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                            ${typeof producto.imagen === 'string' && producto.imagen.startsWith('http') ? 
+                                `<img src="${producto.imagen}" style="max-height: 100%; max-width: 100%;">` : 
+                                producto.imagen}
+                        </div>
+                    </td>
+                    <td>${producto.nombre}</td>
+                    <td>$${parseFloat(producto.precio).toFixed(2)}</td>
+                    <td>
+                        <input type="number" class="form-control form-control-sm" min="1" value="${producto.cantidad}" 
+                            onchange="cambiarCantidad(${index}, this.value)" style="width: 60px;">
+                    </td>
+                    <td>$${(parseFloat(producto.precio) * producto.cantidad).toFixed(2)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" onclick="eliminarDelCarrito(${index})">✕</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            actualizarTotales();
+            actualizarContador();
+        }
+
+        // Cambiar cantidad
+        function cambiarCantidad(index, nuevaCantidad) {
+            const carrito = obtenerCarrito();
+            const cantidad = parseInt(nuevaCantidad);
+
+            if (cantidad <= 0) {
+                eliminarDelCarrito(index);
+                return;
+            }
+
+            carrito[index].cantidad = cantidad;
+            guardarCarrito(carrito);
+            cargarCarrito();
+        }
+
+        // Eliminar del carrito
+        function eliminarDelCarrito(index) {
+            const carrito = obtenerCarrito();
+            carrito.splice(index, 1);
+            guardarCarrito(carrito);
+            cargarCarrito();
+        }
+
+        // Actualizar totales
+        function actualizarTotales() {
+            const carrito = obtenerCarrito();
+            const subtotal = carrito.reduce((sum, p) => sum + (parseFloat(p.precio) * p.cantidad), 0);
+            const domicilio = subtotal > 0 ? 5.00 : 0;
+            const descuento = 0; // Por ahora sin descuentos
+            const total = subtotal + domicilio - descuento;
+
+            document.getElementById('subtotal-resumen').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('domicilio-resumen').textContent = `$${domicilio.toFixed(2)}`;
+            document.getElementById('descuento-resumen').textContent = `-$${descuento.toFixed(2)}`;
+            document.getElementById('total-resumen').textContent = `$${total.toFixed(2)}`;
+
+            // Guardar totales temporalmente
+            localStorage.setItem('carrito_total', total.toFixed(2));
+        }
+
+        // Actualizar contador
+        function actualizarContador() {
+            const carrito = obtenerCarrito();
+            const total = carrito.reduce((sum, p) => sum + p.cantidad, 0);
+            document.querySelector('.contar-pro').textContent = total;
+        }
+
+        // Cargar al inicio
+        cargarCarrito();
+    </script>
+</body>
+</html>
